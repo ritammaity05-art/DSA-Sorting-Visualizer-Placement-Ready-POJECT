@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Visualizer | Ritam Placement Pro</title>
+    
+    <style>
+        /* CSS: Yahan se design shuru hota hai */
+        :root {
+            --primary: #00ffcc;
+            --secondary: #ff4b2b;
+            --bg: #0a0a12;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            margin: 0; background: var(--bg); color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+        }
+
+        header { margin: 40px 0; text-align: center; }
+        header h1 { font-size: 2.5rem; letter-spacing: 3px; margin: 0; }
+        header h1 span { color: var(--primary); text-shadow: 0 0 15px var(--primary); }
+        header p { color: #666; font-size: 0.9rem; margin-top: 10px; }
+
+        /* Bars Container */
+        .visualizer-container {
+            display: flex; align-items: flex-end; justify-content: center;
+            height: 350px; width: 90%; max-width: 700px;
+            background: var(--glass); padding: 30px;
+            border-radius: 25px; border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+
+        .bar {
+            width: 14px; margin: 0 2px;
+            background: linear-gradient(to top, var(--primary), #008877);
+            border-radius: 5px 5px 0 0;
+            transition: height 0.1s ease;
+        }
+
+        /* Control Panel */
+        .controls {
+            margin-top: 40px; display: flex; gap: 20px;
+        }
+
+        button {
+            padding: 12px 30px; border-radius: 12px; border: none;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        .new-btn { background: white; color: black; }
+        .sort-btn { background: var(--primary); color: black; box-shadow: 0 0 20px rgba(0, 255, 204, 0.4); }
+
+        button:hover { transform: translateY(-3px); opacity: 0.9; }
+        button:disabled { background: #333; color: #777; cursor: not-allowed; transform: none; }
+
+        .complexity-box {
+            margin-top: 30px; padding: 15px 30px;
+            background: rgba(255, 75, 43, 0.1);
+            border-radius: 15px; border: 1px solid var(--secondary);
+            font-size: 0.85rem; color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>DSA <span>VISUALIZER</span></h1>
+        <p>4th Sem Diploma Project • Sorting Algorithm</p>
+    </header>
+
+    <div class="visualizer-container" id="visualizer">
+        </div>
+
+    <div class="controls">
+        <button class="new-btn" id="newArray" onclick="init()">Generate New Array</button>
+        <button class="sort-btn" id="sortBtn" onclick="bubbleSort()">Start Bubble Sort</button>
+    </div>
+
+    <div class="complexity-box">
+        <strong>ALGORITHM:</strong> BUBBLE SORT | <strong>TIME COMPLEXITY:</strong> O(n²)
+    </div>
+
+    <script>
+        /* JAVASCRIPT: Yahan se logic shuru hota hai */
+        const container = document.getElementById('visualizer');
+        const sortBtn = document.getElementById('sortBtn');
+        const newBtn = document.getElementById('newArray');
+        let array = [];
+
+        // 1. Array Generate Karna
+        function init() {
+            container.innerHTML = '';
+            array = [];
+            for (let i = 0; i < 25; i++) {
+                let value = Math.floor(Math.random() * 250) + 30;
+                array.push(value);
+                
+                const bar = document.createElement('div');
+                bar.style.height = `${value}px`;
+                bar.classList.add('bar');
+                container.appendChild(bar);
+            }
+            sortBtn.disabled = false;
+        }
+
+        // 2. Delay ke liye helper
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // 3. Bubble Sort Algorithm Animation
+        async function bubbleSort() {
+            sortBtn.disabled = true;
+            newBtn.disabled = true;
+            const bars = document.querySelectorAll('.bar');
+
+            for (let i = 0; i < array.length; i++) {
+                for (let j = 0; j < array.length - i - 1; j++) {
+                    
+                    // Highlight bars jo compare ho rahi hain
+                    bars[j].style.background = '#ff4b2b';
+                    bars[j + 1].style.background = '#ff4b2b';
+
+                    await sleep(50); // Speed control
+
+                    if (array[j] > array[j + 1]) {
+                        // Swap Logic
+                        let temp = array[j];
+                        array[j] = array[j + 1];
+                        array[j + 1] = temp;
+
+                        // UI Update (Swap bars height)
+                        bars[j].style.height = `${array[j]}px`;
+                        bars[j + 1].style.height = `${array[j + 1]}px`;
+                    }
+
+                    // Wapas normal color
+                    bars[j].style.background = 'linear-gradient(to top, #00ffcc, #008877)';
+                    bars[j + 1].style.background = 'linear-gradient(to top, #00ffcc, #008877)';
+                }
+
+                // Sorted bar ko permanent Green kar do
+                bars[array.length - i - 1].style.background = '#00ffcc';
+                bars[array.length - i - 1].style.boxShadow = '0 0 10px #00ffcc';
+            }
+            newBtn.disabled = false;
+        }
+
+        // Pehli baar load hone par
+        init();
+    </script>
+</body>
+</html>
